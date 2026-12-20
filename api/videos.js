@@ -1,9 +1,8 @@
 const CHANNEL_HANDLE = 'CHILL_OVE4KI'
 const TARGET_COUNT = 6
-const FETCH_COUNT = 25
+const FETCH_COUNT = 30 
 
 function parseDurationSec(iso) {
-  // PT#H#M#S
   if (!iso || typeof iso !== 'string') return 0
   const m = iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/)
   if (!m) return 0
@@ -70,10 +69,11 @@ async function getPlaylistVideoIds(apiKey, playlistId) {
 async function getVideosDetails(apiKey, videoIds) {
   if (!videoIds.length) return []
 
+  // liveStreamingDetails — чтобы отсечь стримы (в т.ч. уже завершённые)
   const url =
     `https://www.googleapis.com/youtube/v3/videos` +
-    `?part=snippet,contentDetails&id=${videoIds.join(',')}` +
-    `&key=${apiKey}`
+    `?part=snippet,contentDetails,liveStreamingDetails` +
+    `&id=${videoIds.join(',')}&key=${apiKey}`
 
   const res = await fetch(url)
   const data = await res.json()
@@ -95,11 +95,20 @@ function isShort(video) {
   return false
 }
 
+function isStream(video) {
+ 
+  const broadcast = video?.snippet?.liveBroadcastContent
+  if (broadcast && broadcast !== 'none') return true
+
+  if (video?.liveStreamingDetails) return true
+
+  return false
+}
+
 function mapVideo(video) {
   const sn = video.snippet || {}
   const videoId = video.id
   const thumbs = sn.thumbnails || {}
-
 
   const thumb =
     thumbs.maxres?.url ||
@@ -149,7 +158,7 @@ export default async function handler(req, res) {
     const details = await getVideosDetails(apiKey, ids)
 
     const videos = details
-      .filter((v) => !isShort(v))
+      .filter((v) => !isShort(v) && !isStream(v))
       .map(mapVideo)
       .slice(0, TARGET_COUNT)
 
