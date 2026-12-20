@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import './Contact.css'
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001'
+// На Vercel API на том же домене. Локально без api — можно оставить пустым и тестировать после деплоя,
+// либо поднять server/ для локальных тестов.
+const API_URL = import.meta.env.VITE_API_URL || ''
 
 function Contact() {
   const [name, setName] = useState('')

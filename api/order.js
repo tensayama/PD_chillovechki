@@ -1,25 +1,18 @@
-import express from 'express'
-import cors from 'cors'
-import dotenv from 'dotenv'
+export default async function handler(req, res) {
+  res.setHeader('Access-Control-Allow-Origin', '*')
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS')
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type')
 
-dotenv.config()
+  if (req.method === 'OPTIONS') {
+    return res.status(200).end()
+  }
 
-const app = express()
-const PORT = process.env.PORT || 3001
+  if (req.method !== 'POST') {
+    return res.status(405).json({ ok: false, error: 'Method not allowed' })
+  }
 
-app.use(cors())
-app.use(express.json())
-
-const TELEGRAM_TOKEN = process.env.TELEGRAM_TOKEN
-const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID
-
-app.get('/', (req, res) => {
-  res.json({ ok: true, message: 'CHILL_OVE4KI API works' })
-})
-
-app.post('/api/order', async (req, res) => {
   try {
-    const { name, contact, message } = req.body
+    const { name, contact, message } = req.body || {}
 
     if (!name || !contact) {
       return res.status(400).json({
@@ -28,7 +21,10 @@ app.post('/api/order', async (req, res) => {
       })
     }
 
-    if (!TELEGRAM_TOKEN || !TELEGRAM_CHAT_ID) {
+    const token = process.env.TELEGRAM_TOKEN
+    const chatId = process.env.TELEGRAM_CHAT_ID
+
+    if (!token || !chatId) {
       console.error('TELEGRAM_TOKEN or TELEGRAM_CHAT_ID is missing')
       return res.status(500).json({
         ok: false,
@@ -48,16 +44,17 @@ app.post('/api/order', async (req, res) => {
       .filter(Boolean)
       .join('\n')
 
-    const telegramUrl = `https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage`
-
-    const tgResponse = await fetch(telegramUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: TELEGRAM_CHAT_ID,
-        text,
-      }),
-    })
+    const tgResponse = await fetch(
+      `https://api.telegram.org/bot${token}/sendMessage`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text,
+        }),
+      }
+    )
 
     const tgData = await tgResponse.json()
 
@@ -69,16 +66,12 @@ app.post('/api/order', async (req, res) => {
       })
     }
 
-    res.json({ ok: true, message: 'Заявка отправлена' })
+    return res.status(200).json({ ok: true, message: 'Заявка отправлена' })
   } catch (err) {
     console.error(err)
-    res.status(500).json({
+    return res.status(500).json({
       ok: false,
       error: 'Ошибка сервера',
     })
   }
-})
-
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`)
-})
+}
