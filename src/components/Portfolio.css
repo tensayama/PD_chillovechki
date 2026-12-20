@@ -40,3 +40,12 @@
 .video-card:hover::after {
   opacity: 1;
 }
+
+.portfolio-status {
+  color: #9a9a9a;
+  font-size: 15px;
+}
+
+.portfolio-error {
+  color: #f87171;
+}

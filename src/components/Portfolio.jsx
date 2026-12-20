@@ -1,49 +1,75 @@
+import { useEffect, useState } from 'react'
 import './Portfolio.css'
 
-const works = [
-  {
-    id: 1,
-    href: 'https://youtu.be/Bnj-xtyOzg8?si=TysjeO2lE3tKLySV',
-    img: '/Materials/козел.jpg',
-    alt: 'Работа 1',
-  },
-  {
-    id: 2,
-    href: 'https://youtu.be/-G4f5sfVckM?si=HW9U5VlnQaBk0JKN',
-    img: '/Materials/груст.png',
-    alt: 'Работа 2',
-  },
-  {
-    id: 3,
-    href: 'https://youtu.be/VO1lecdHb0Q?si=m-0BCKdZyIGVP4M4',
-    img: '/Materials/хсп.jpg',
-    alt: 'Работа 3',
-  },
-  {
-    id: 4,
-    href: 'https://youtu.be/5xcU1ji51kg?si=9AEY67YStxcxnxNC',
-    img: '/Materials/ввниз.png',
-    alt: 'Работа 4',
-  },
-]
+const API_URL = import.meta.env.VITE_API_URL || ''
 
 function Portfolio() {
+  const [videos, setVideos] = useState([])
+  const [status, setStatus] = useState('loading') // loading | success | error
+  const [errorText, setErrorText] = useState('')
+
+  useEffect(() => {
+    let cancelled = false
+
+    async function load() {
+      try {
+        const res = await fetch(`${API_URL}/api/videos`)
+        const data = await res.json()
+
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || 'Не удалось загрузить видео')
+        }
+
+        if (!cancelled) {
+          setVideos(data.videos || [])
+          setStatus('success')
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setStatus('error')
+          setErrorText(err.message || 'Ошибка загрузки портфолио')
+        }
+      }
+    }
+
+    load()
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
   return (
     <section id="portfolio">
       <h2 className="section-title">Портфолио</h2>
-      <div className="portfolio-grid">
-        {works.map((work) => (
-          <a
-            key={work.id}
-            href={work.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="video-card"
-          >
-            <img src={work.img} alt={work.alt} />
-          </a>
-        ))}
-      </div>
+
+      {status === 'loading' && (
+        <p className="portfolio-status">Загрузка видео...</p>
+      )}
+
+      {status === 'error' && (
+        <p className="portfolio-status portfolio-error">{errorText}</p>
+      )}
+
+      {status === 'success' && videos.length === 0 && (
+        <p className="portfolio-status">Пока нет видео</p>
+      )}
+
+      {status === 'success' && videos.length > 0 && (
+        <div className="portfolio-grid">
+          {videos.map((video) => (
+            <a
+              key={video.id}
+              href={video.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="video-card"
+              title={video.title}
+            >
+              <img src={video.img} alt={video.title} loading="lazy" />
+            </a>
+          ))}
+        </div>
+      )}
     </section>
   )
 }
