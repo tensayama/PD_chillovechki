@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import './Contact.css'
 
-// На Vercel API на том же домене. Локально без api — можно оставить пустым и тестировать после деплоя,
-// либо поднять server/ для локальных тестов.
 const API_URL = import.meta.env.VITE_API_URL || ''
 
 function Contact() {
@@ -74,7 +72,7 @@ function Contact() {
           </button>
 
           {status === 'success' && (
-            <p className="form-success">Заявка отправлена. Я свяжусь с тобой.</p>
+            <p className="form-success">Заявка отправлена. Мы свяжемся с вами.</p>
           )}
           {status === 'error' && (
             <p className="form-error">{errorText}</p>
@@ -88,7 +86,7 @@ function Contact() {
             rel="noopener noreferrer"
             className="contact-item"
           >
-            Telegram: @tnsy4m
+            Telegram: @tnsy4me
           </a>
           <a
             href="https://www.youtube.com/@CHILL_OVE4KI"
