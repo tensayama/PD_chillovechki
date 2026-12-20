@@ -1,0 +1,18 @@
+.process {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 30px;
+}
+
+.step {
+  color: #9a9a9a;
+  font-size: 16px;
+}
+
+.step span {
+  color: #ffffff;
+  font-weight: 500;
+  display: block;
+  margin-bottom: 10px;
+  font-size: 20px;
+}

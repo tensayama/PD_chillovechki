@@ -1,0 +1,25 @@
+.services {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 30px;
+}
+
+.service {
+  background-color: #1c1c1c;
+  padding: 30px;
+  transition: 0.3s;
+}
+
+.service:hover {
+  background-color: #242424;
+}
+
+.service h3 {
+  font-weight: 500;
+  margin-bottom: 10px;
+}
+
+.service p {
+  color: #9a9a9a;
+  font-size: 15px;
+}

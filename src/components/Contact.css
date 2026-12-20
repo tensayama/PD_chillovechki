@@ -1,0 +1,32 @@
+.contact {
+  background-color: #1c1c1c;
+  padding: 60px;
+  text-align: center;
+}
+
+.contact-links {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.contact-item {
+  color: #9a9a9a;
+  transition: 0.3s;
+  font-size: 16px;
+}
+
+.contact-item:hover {
+  color: #ffffff;
+}
+
+.contact-btn {
+  margin-top: 8px;
+}
+
+@media (max-width: 900px) {
+  .contact {
+    padding: 40px 24px;
+  }
+}
