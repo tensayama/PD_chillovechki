@@ -1,5 +1,17 @@
 const CHANNEL_HANDLE = 'CHILL_OVE4KI'
-const MAX_RESULTS = 6
+const TARGET_COUNT = 6
+const FETCH_COUNT = 25
+
+function parseDurationSec(iso) {
+  // PT#H#M#S
+  if (!iso || typeof iso !== 'string') return 0
+  const m = iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/)
+  if (!m) return 0
+  const h = Number(m[1] || 0)
+  const min = Number(m[2] || 0)
+  const s = Number(m[3] || 0)
+  return h * 3600 + min * 60 + s
+}
 
 async function getChannelId(apiKey) {
   const url =
@@ -14,10 +26,7 @@ async function getChannelId(apiKey) {
   }
 
   const id = data?.items?.[0]?.id
-  if (!id) {
-    throw new Error('Channel not found')
-  }
-
+  if (!id) throw new Error('Channel not found')
   return id
 }
 
@@ -36,18 +45,15 @@ async function getUploadsPlaylistId(apiKey, channelId) {
   const playlistId =
     data?.items?.[0]?.contentDetails?.relatedPlaylists?.uploads
 
-  if (!playlistId) {
-    throw new Error('Uploads playlist not found')
-  }
-
+  if (!playlistId) throw new Error('Uploads playlist not found')
   return playlistId
 }
 
-async function getLatestVideos(apiKey, playlistId) {
+async function getPlaylistVideoIds(apiKey, playlistId) {
   const url =
     `https://www.googleapis.com/youtube/v3/playlistItems` +
-    `?part=snippet&playlistId=${playlistId}` +
-    `&maxResults=${MAX_RESULTS}&key=${apiKey}`
+    `?part=contentDetails&playlistId=${playlistId}` +
+    `&maxResults=${FETCH_COUNT}&key=${apiKey}`
 
   const res = await fetch(url)
   const data = await res.json()
@@ -56,32 +62,61 @@ async function getLatestVideos(apiKey, playlistId) {
     throw new Error(data?.error?.message || 'YouTube playlistItems error')
   }
 
-  const items = data?.items || []
-
-  return items
-    .map((item) => {
-      const sn = item.snippet
-      const videoId = sn?.resourceId?.videoId
-      if (!videoId) return null
-
-      const thumbs = sn.thumbnails || {}
-      const thumb =
-        thumbs.maxres?.url ||
-        thumbs.standard?.url ||
-        thumbs.high?.url ||
-        thumbs.medium?.url ||
-        thumbs.default?.url ||
-        ''
-
-      return {
-        id: videoId,
-        title: sn.title || '',
-        href: `https://www.youtube.com/watch?v=${videoId}`,
-        img: thumb,
-        publishedAt: sn.publishedAt || '',
-      }
-    })
+  return (data?.items || [])
+    .map((item) => item?.contentDetails?.videoId)
     .filter(Boolean)
+}
+
+async function getVideosDetails(apiKey, videoIds) {
+  if (!videoIds.length) return []
+
+  const url =
+    `https://www.googleapis.com/youtube/v3/videos` +
+    `?part=snippet,contentDetails&id=${videoIds.join(',')}` +
+    `&key=${apiKey}`
+
+  const res = await fetch(url)
+  const data = await res.json()
+
+  if (!res.ok) {
+    throw new Error(data?.error?.message || 'YouTube videos error')
+  }
+
+  return data?.items || []
+}
+
+function isShort(video) {
+  const durationSec = parseDurationSec(video?.contentDetails?.duration)
+  if (durationSec > 0 && durationSec <= 60) return true
+
+  const title = (video?.snippet?.title || '').toLowerCase()
+  if (title.includes('#shorts') || title.includes('#short')) return true
+
+  return false
+}
+
+function mapVideo(video) {
+  const sn = video.snippet || {}
+  const videoId = video.id
+  const thumbs = sn.thumbnails || {}
+
+
+  const thumb =
+    thumbs.maxres?.url ||
+    thumbs.standard?.url ||
+    thumbs.high?.url ||
+    thumbs.medium?.url ||
+    thumbs.default?.url ||
+    ''
+
+  return {
+    id: videoId,
+    title: sn.title || '',
+    href: `https://www.youtube.com/watch?v=${videoId}`,
+    img: thumb,
+    publishedAt: sn.publishedAt || '',
+    durationSec: parseDurationSec(video?.contentDetails?.duration),
+  }
 }
 
 export default async function handler(req, res) {
@@ -110,7 +145,13 @@ export default async function handler(req, res) {
 
     const channelId = await getChannelId(apiKey)
     const playlistId = await getUploadsPlaylistId(apiKey, channelId)
-    const videos = await getLatestVideos(apiKey, playlistId)
+    const ids = await getPlaylistVideoIds(apiKey, playlistId)
+    const details = await getVideosDetails(apiKey, ids)
+
+    const videos = details
+      .filter((v) => !isShort(v))
+      .map(mapVideo)
+      .slice(0, TARGET_COUNT)
 
     return res.status(200).json({
       ok: true,

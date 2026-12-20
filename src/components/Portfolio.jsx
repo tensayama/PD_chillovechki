@@ -5,7 +5,7 @@ const API_URL = import.meta.env.VITE_API_URL || ''
 
 function Portfolio() {
   const [videos, setVideos] = useState([])
-  const [status, setStatus] = useState('loading') // loading | success | error
+  const [status, setStatus] = useState('loading')
   const [errorText, setErrorText] = useState('')
 
   useEffect(() => {
@@ -65,7 +65,10 @@ function Portfolio() {
               className="video-card"
               title={video.title}
             >
-              <img src={video.img} alt={video.title} loading="lazy" />
+              <div className="video-thumb">
+                <img src={video.img} alt={video.title} loading="lazy" />
+              </div>
+              <p className="video-title">{video.title}</p>
             </a>
           ))}
         </div>

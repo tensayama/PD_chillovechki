@@ -1,25 +1,37 @@
 .portfolio-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 20px;
+  gap: 28px;
 }
 
 .video-card {
-  height: 200px;
-  background-color: #1c1c1c;
-  position: relative;
-  overflow: hidden;
   display: block;
+  background-color: #1c1c1c;
+  overflow: hidden;
+  transition: transform 0.25s ease, background-color 0.25s ease;
 }
 
-.video-card img {
+.video-card:hover {
+  background-color: #242424;
+  transform: translateY(-2px);
+}
+
+.video-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #111;
+}
+
+.video-thumb img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: 0.3s;
+  transition: transform 0.3s;
 }
 
-.video-card::after {
+.video-thumb::after {
   content: "▶";
   position: absolute;
   inset: 0;
@@ -33,12 +45,25 @@
   transition: 0.3s;
 }
 
-.video-card:hover img {
+.video-card:hover .video-thumb img {
   transform: scale(1.05);
 }
 
-.video-card:hover::after {
+.video-card:hover .video-thumb::after {
   opacity: 1;
+}
+
+.video-title {
+  padding: 14px 16px 16px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #e8e8e8;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.7em;
 }
 
 .portfolio-status {
@@ -48,4 +73,15 @@
 
 .portfolio-error {
   color: #f87171;
+}
+
+@media (max-width: 900px) {
+  .portfolio-grid {
+    gap: 20px;
+  }
+
+  .video-title {
+    font-size: 14px;
+    padding: 12px 14px 14px;
+  }
 }
