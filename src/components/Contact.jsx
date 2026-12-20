@@ -152,7 +152,7 @@ function Contact() {
           </button>
 
           {status === 'success' && (
-            <p className="form-success">Заявка отправлена. Я свяжусь с тобой.</p>
+            <p className="form-success">Заявка отправлена. Я свяжусь с вами.</p>
           )}
           {status === 'error' && (
             <p className="form-error">{errorText}</p>
