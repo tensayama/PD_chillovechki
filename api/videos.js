@@ -69,7 +69,6 @@ async function getPlaylistVideoIds(apiKey, playlistId) {
 async function getVideosDetails(apiKey, videoIds) {
   if (!videoIds.length) return []
 
-  // liveStreamingDetails — чтобы отсечь стримы (в т.ч. уже завершённые)
   const url =
     `https://www.googleapis.com/youtube/v3/videos` +
     `?part=snippet,contentDetails,liveStreamingDetails` +
